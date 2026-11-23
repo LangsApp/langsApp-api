@@ -30,6 +30,11 @@ public class CategoryRepository(LangAppDBContext dbContext) : ICategoryRepositor
         return await dbContext.Category.ToListAsync();
     }
 
+    public async Task<ICollection<Category>> GetPublishedCategoryAsync()
+    {
+        return await dbContext.Category.Where(c => c.Published).ToListAsync();
+    }
+
     public async Task<Category?> GetCategoryByIdAsync(Guid id)
     {
         //Console.WriteLine($"\nRequest to edit Category id: {id}\n");

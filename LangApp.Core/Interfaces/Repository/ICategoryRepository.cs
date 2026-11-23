@@ -12,9 +12,8 @@ public interface ICategoryRepository
     Task<Category> AddCategoryAsync(Category category);
     Task<Category?> GetCategoryByNameAsync(string categoryName);
     Task<Category?> GetCategoryByIdAsync(Guid id);
-
     Task<ICollection<Category>> GetAllCategoriesAsync();
-
+    Task<ICollection<Category>> GetPublishedCategoryAsync();
     Task<Category> UpdateCategoryAsync(Category category);
     Task<Guid> DeleteCategoryAsync(Category category);
     Task<ICollection<Category>> GetCategoriesByIdsAsync(IEnumerable<Guid> ids);
