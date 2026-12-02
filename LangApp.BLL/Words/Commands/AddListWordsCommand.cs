@@ -64,13 +64,19 @@ public class AddListWordsCommandHandler(IBaseWordRepository baseWordRepo, ICateg
                 DisplayWord = TextNormalizer.ToDisplay(word)
             }));
 
-        var existWords = await baseWordRepo.GetExistingNormalizedWordsAsync(normalizedWords);
+        var existWords = await baseWordRepo.GetExistingWordsAsync(normalizedWords.Select(w => w.NormalizedWord));
 
-        var wordsToInsert = normalizedWords.Where(w => !existWords.Contains(w.NormalizedWord)).ToList();
+        var existingWordsNames = existWords.Select(w => w.NormalizedWord).ToList();
 
+        var wordsToInsert = normalizedWords
+                            .Where(word =>!existingWordsNames
+                            .Contains(word.NormalizedWord))
+                            .ToList();
 
-        var skipedWords = normalizedWords.Where(w => existWords.Contains(w.NormalizedWord))
-                                         .Select(w => w.NormalizedWord).ToList();
+        var skippedWords = normalizedWords
+                           .Where(word =>existingWordsNames.Contains(word.NormalizedWord))
+                           .Select(word => word.NormalizedWord)
+                           .ToList();
 
         if (wordsToInsert.Count == 0)
         {
@@ -86,9 +92,9 @@ public class AddListWordsCommandHandler(IBaseWordRepository baseWordRepo, ICateg
 
        
 
-        if(skipedWords.Count > 0)
+        if(skippedWords.Count > 0)
         {
-            message.Add($"Some words were skipped because they already exist: {string.Join(", ", skipedWords)}\n");
+            message.Add($"Some words were skipped because they already exist: {string.Join(", ", skippedWords)}\n");
         }
 
         if(invalidWords.Count > 0)

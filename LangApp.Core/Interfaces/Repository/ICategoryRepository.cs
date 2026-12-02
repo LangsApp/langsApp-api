@@ -18,4 +18,5 @@ public interface ICategoryRepository
     Task<Guid> DeleteCategoryAsync(Category category);
     Task<ICollection<Category>> GetCategoriesByIdsAsync(IEnumerable<Guid> ids);
     Task<ICollection<Category>> ReviewedOrPublishedCategoriesAsync(IEnumerable<Category> categories);
+    Task<ICollection<Category>> GetExistingCategoriesAsync(IEnumerable<string> normalizedCategories);
 }

@@ -67,4 +67,12 @@ public class CategoryRepository(LangAppDBContext dbContext) : ICategoryRepositor
         await dbContext.SaveChangesAsync();
         return categories.ToList();
     }
+
+    public async Task<ICollection<Category>> GetExistingCategoriesAsync(IEnumerable<string> normalizedCategory)
+    {
+        var existingNormalizedCategories = await dbContext.Category
+            .Where(c => normalizedCategory.Contains(c.Name))
+            .ToListAsync();
+        return existingNormalizedCategories;
+    }
 }
