@@ -28,6 +28,20 @@ namespace LangApp.API.Controllers
             return Ok(result);
         }
 
+        [HttpGet("get-published-categories")]
+        public async Task<IActionResult> GetPublishedCategoriesAsync()
+        {
+            logger.LogInformation("Received request to get published categories");
+            var result = await sender.Send(new GetPublishedCategoriesQuery());
+            if(result is null)
+            {
+                logger.LogError("Failed to get published categories.");
+                return BadRequest("Failed to get published categories.");
+            }
+            logger.LogInformation("Successfully retrieved categories.");
+            return Ok(result);
+        }
+
         [Authorize(Roles = UserRoles.SuperAdmin)]
         [HttpPost("add-category")]
         public async Task<IActionResult> AddCategoryAsync([FromBody] CreateCategoryDTO newCategory)

@@ -30,6 +30,11 @@ public class CategoryRepository(LangAppDBContext dbContext) : ICategoryRepositor
         return await dbContext.Category.ToListAsync();
     }
 
+    public async Task<ICollection<Category>> GetPublishedCategoryAsync()
+    {
+        return await dbContext.Category.Where(c => c.Published).ToListAsync();
+    }
+
     public async Task<Category?> GetCategoryByIdAsync(Guid id)
     {
         //Console.WriteLine($"\nRequest to edit Category id: {id}\n");
@@ -61,5 +66,13 @@ public class CategoryRepository(LangAppDBContext dbContext) : ICategoryRepositor
         dbContext.Category.UpdateRange(categories);
         await dbContext.SaveChangesAsync();
         return categories.ToList();
+    }
+
+    public async Task<ICollection<Category>> GetExistingCategoriesAsync(IEnumerable<string> normalizedCategory)
+    {
+        var existingNormalizedCategories = await dbContext.Category
+            .Where(c => normalizedCategory.Contains(c.Name))
+            .ToListAsync();
+        return existingNormalizedCategories;
     }
 }

@@ -30,7 +30,7 @@ public class CreateBaseWordCommandHandler(IBaseWordRepository repository)
                 invalidWords.Add(word);
                 continue;
             }
-            validWords.Add(word);
+            validWords.Add(TextNormalizer.ToNormalized(word));
         }
 
         if (validWords.Count == 0)
@@ -45,20 +45,32 @@ public class CreateBaseWordCommandHandler(IBaseWordRepository repository)
                 DisplayWord = TextNormalizer.ToDisplay(word)
             }));
 
-        
-            var existWords = await repository.GetExistingNormalizedWordsAsync(normalizedWords);
 
-            var wordsToInsert = normalizedWords.Where(w => !existWords.Contains(w.NormalizedWord)).ToList();
+        var existWords = await repository.GetExistingWordsAsync(normalizedWords.Select(w => w.NormalizedWord));
 
-            var skippedWords = normalizedWords.Where(w => existWords.Contains(w.NormalizedWord))
-                .Select(w => w.NormalizedWord).ToList();
+        var existingWordsNames = existWords.Select(w => w.NormalizedWord).ToList();
 
-            if (wordsToInsert.Count == 0)
+        var wordsToInsert = normalizedWords.Where(w => !existingWordsNames
+                                           .Contains(w.NormalizedWord))
+                                           .ToList();
+
+        var skippedWords = existWords.Where(w => existingWordsNames
+                                     .Contains(w.NormalizedWord))
+                                     .Select(w => w).ToList();
+
+        if (wordsToInsert.Count == 0)
+        {
+            throw new ConflictException("Words already exist");
+        }
+
+        var entity = new List<BaseWord>(
+            wordsToInsert.Select(word => new BaseWord
             {
-                throw new ConflictException("Words already exist");
-            }
+                NormalizedWord = word.NormalizedWord,
+                DisplayWord = word.DisplayWord
+            }));
 
-            var result = await repository.AddListWordsAsync(wordsToInsert);
+            var result = await repository.AddListWordsAsync(entity);
  
             if (skippedWords.Count > 0)
             {

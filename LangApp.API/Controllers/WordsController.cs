@@ -116,4 +116,20 @@ public class WordsController(ISender sender, ILogger<WordsController> _logger) :
         _logger.LogInformation("Successfully updated status of base words");
         return Ok(result);
     }
+
+    [Authorize(Roles = UserRoles.SuperAdmin)]
+    [HttpPost("import-baseWords-with-categories")]
+    public async Task<IActionResult> SaveDataSet([FromBody] DataSetBaseWordsNCategoriesDTO dataSet)
+    {
+        _logger.LogInformation("Received request to import base words");
+        var result = await sender.Send(new SaveDataSetCommand(dataSet));
+
+        if(result is null)
+        {
+            _logger.LogError("Failed to save data set of base words with categories");
+            return BadRequest("Failed to save data set of base words with categories");
+        }
+        _logger.LogInformation("Successfully saved data set of base words with categories");
+        return Ok(result);
+    }
 }

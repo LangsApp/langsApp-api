@@ -16,7 +16,7 @@ public class BaseWordRepository(LangAppDBContext dbContext) : IBaseWordRepositor
         return newWord;
     }
 
-    public async Task<List<BaseWord>> AddListWordsAsync(List<BaseWord> newWords)
+    public async Task<ICollection<BaseWord>> AddListWordsAsync(List<BaseWord> newWords)
     {
         
         dbContext.BaseWord.AddRange(newWords);
@@ -81,12 +81,11 @@ public class BaseWordRepository(LangAppDBContext dbContext) : IBaseWordRepositor
         return baseWords.ToList();
     }
 
-    public async Task<HashSet<string>> GetExistingNormalizedWordsAsync(IEnumerable<BaseWord> normalizedWords)
+    public async Task<ICollection<BaseWord>> GetExistingWordsAsync(IEnumerable<string> normalizedWords)
     {
         var existingNormalizedWords = await dbContext.BaseWord
-            .Where(bw => normalizedWords.Select(nw => nw.NormalizedWord).Contains(bw.NormalizedWord))
-            .Select(bw => bw.NormalizedWord)
+            .Where(bw => normalizedWords.Contains(bw.NormalizedWord))
             .ToListAsync();
-        return new HashSet<string>(existingNormalizedWords);
+        return existingNormalizedWords;
     }
 }
